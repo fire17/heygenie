@@ -1,0 +1,97 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*", "watch-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CERT_SHA256: 6f5a11141a2e7fa9adff9f724419ce65fd5ec95089d4bef1ce18a313e4914ab3
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+      - name: Install exact Android tools
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - name: Fetch verified upstream speech library
+        run: bash ci/fetch-native.sh
+      - name: Prepare release signing
+        env:
+          GENIE_KEYSTORE_B64: ${{ secrets.GENIE_KEYSTORE_B64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GENIE_KEYSTORE_B64" || { echo '::error::Signing secret missing'; exit 1; }
+          umask 077
+          mkdir -p "$RUNNER_TEMP/ks"
+          printf '%s' "$GENIE_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/ks/genie.jks"
+          chmod 600 "$RUNNER_TEMP/ks/genie.jks"
+          printf 'GENIE_KEYSTORE=%s/ks/genie.jks\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Build phone and watch first
+        env:
+          GENIE_STORE_PASSWORD: ${{ secrets.GENIE_STORE_PASSWORD }}
+          GENIE_KEY_PASSWORD: ${{ secrets.GENIE_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon --max-workers=2 :genie:assembleRelease :watch:assembleRelease
+      - name: Remove signing material
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/ks"
+      - name: Verify signed APKs and package artifacts
+        run: |
+          export BT="$ANDROID_HOME/build-tools/35.0.0"
+          bash ci/verify-apks.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: genie-apks
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+      - name: Install exact Android tools
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - name: Fetch verified upstream speech library
+        run: bash ci/fetch-native.sh
+      - name: Artifact-verifier regression tests
+        run: python3 -m unittest discover -s ci -p 'test_*.py' -v
+      - name: Tests after APKs are available (no signing secrets)
+        env:
+          GENIE_SKIP_SIGNING: "1"
+        run: ./gradlew --no-daemon --max-workers=2 :genie:testDebugUnitTest :watch:testDebugUnitTest
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: test-results
+          path: out/*/test-results/
+          if-no-files-found: warn

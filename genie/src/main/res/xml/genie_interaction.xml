@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="com.fire17.genie.GenieSessionService"
+    android:recognitionService="com.fire17.genie.GenieRecognitionService"
+    android:settingsActivity="com.fire17.genie.SetupActivity"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="true"
+    android:supportsLocalInteraction="false" />

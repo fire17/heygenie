@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- Genie 0.5.31: host page for ding (github.com/YusufCeng1z/ding, MIT, see LICENSE in this folder).
+     ding-33a854c.cjs.js = packages/core/src of the ding repo at commit 33a854c (the exact code ding.yusufcengiz.dev
+     runs; npm 0.0.3 lacks its text-roll fix), bundled unmodified with esbuild 0.28.2 to CJS (sha256 pinned by the
+     build guard eventNeverSpeaks). This page only mounts ding's own plain-DOM toaster with the site's settings
+     (theme dark, top-center) and maps Genie calls onto ding's API. NO look overrides: ding's own colours, sizes,
+     shadow, font stack, springs and morph. Only dir=rtl for Hebrew text (ding mirrors itself).
+     Display only: no action/secondary buttons are ever passed to ding (nothing on screen can approve anything),
+     no network, no mic, no speech. Bridge (Ding.kt): GenieDing.ready(ua), idle(), tap(key), size(cssPx).
+     The site's shapes pass through to ding: loading (spinner),
+     progress 0..1 (bar), meta (note after the title), avatar (1-2 letters drawn here on a canvas, no network).
+     Every field is sent on every call, so one toast morphs between shapes and a shape the next event lacks goes. -->
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:transparent!important;color-scheme:normal}</style>
+</head>
+<body>
+<!-- scripts run at the end of <body>: ding's mountToaster appends its viewport to document.body -->
+<script>var module = { exports: {} }; var exports = module.exports;</script>
+<script src="ding-33a854c.cjs.js"></script>
+<script>
+(function () {
+  'use strict';
+  var ding = module.exports;
+  var B = window.GenieDing || { ready: function () {}, idle: function () {}, tap: function () {} };
+  var tone = null, vol = 0.5, n = 0, curKey = '', active = false, lastId = null;
+  // 1-2 letters -> a round picture for ding's image slot, drawn locally on a canvas (a data: URL; nothing is fetched).
+  var AV = ['#7A90C9', '#BDA8FF', '#F36F9A', '#5FB3A1', '#E0A458'], avCache = {};
+  function avatar(s) {
+    if (!s) return null;
+    if (avCache[s]) return avCache[s];
+    var cv = document.createElement('canvas'); cv.width = cv.height = 112;
+    var g = cv.getContext('2d');
+    g.fillStyle = AV[(s.charCodeAt(0) + (s.charCodeAt(1) || 0)) % AV.length];
+    g.beginPath(); g.arc(56, 56, 56, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '600 ' + (s.length > 1 ? 44 : 52) + 'px system-ui,sans-serif';
+    g.fillText(s, 56, 59);
+    return (avCache[s] = cv.toDataURL('image/png'));
+  }
+  // The shape of one Genie call in ding's terms. null clears a shape the previous event had (ding apply()).
+  function shape(o) {
+    return {
+      description: o.desc || '',
+      meta: o.meta || null,
+      image: avatar(o.avatar),
+      progress: typeof o.progress === 'number' ? o.progress : null
+    };
+  }
+  function setLook(o) {
+    document.documentElement.dir = HEB.test((o.title || '') + (o.desc || '')) ? 'rtl' : 'ltr';
+  }
+  var HEB = /[֐-׿]/;
+
+  // ding's own chime (Web Audio), only when the caller asked for a tone on THIS show.
+  ding.toast.configure({ sound: function (type) { if (tone && tone === type) { try { ding.chime(type, vol); } catch (e) {} } tone = null; } });
+  ding.mountToaster({ position: 'top-center', theme: 'dark', labels: { region: 'ג׳יני', dismiss: 'סגור' } });
+
+  ding.toast.subscribe(function () {
+    if (active && ding.toast.getState().toasts.length === 0) { active = false; curKey = ''; lastId = null; lastH = -1; B.idle(); }
+  });
+
+  // A tap (no drag) on the toast: tell Kotlin which toast, then dismiss. A touch on the empty strip around it only
+  // dismisses. A tap never approves anything (ding is never given action buttons).
+  var down = null;
+  document.addEventListener('pointerdown', function (e) {
+    var s = e.target && e.target.closest ? e.target.closest('.tst-slot') : null;
+    down = s ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
+    if (!s) ding.toast.dismiss();
+  }, true);
+  document.addEventListener('pointerup', function (e) {
+    if (!down) return;
+    var d = down; down = null;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10 && e.timeStamp - d.t < 600) { B.tap(curKey); ding.toast.dismiss(); }
+  }, true);
+
+  // Window height follows the toast's laid-out bottom (not its spring transform), so the overlay strip stays small.
+  var lastH = -1;
+  setInterval(function () {
+    if (!active) return;
+    var h = 0;
+    document.querySelectorAll('.tst-slot').forEach(function (s) {
+      var b = s.querySelector('.tst-body');
+      h = Math.max(h, s.offsetTop + Math.max(s.firstElementChild ? 44 : 0, b ? b.offsetHeight : 0));
+    });
+    if (Math.abs(h - lastH) >= 2) { lastH = h; if (B.size) B.size(h); }
+  }, 120);
+
+  window.genie = {
+    /** Only the chime volume. ding's look is never overridden (1:1 with ding.yusufcengiz.dev). */
+    configure: function (c) {
+      if (typeof c.volume === 'number') vol = c.volume;
+    },
+    /** One morphing toast: a call while a toast is on screen morphs it in place (ding's single-toast rule). */
+    show: function (o) {
+      setLook(o);
+      tone = o.tone || null;
+      active = true; curKey = o.key || '';
+      var opts = shape(o);
+      opts.id = curKey + '-' + (++n);
+      if (!o.desc) delete opts.description;
+      if (opts.progress === null) delete opts.progress;
+      if (typeof o.duration === 'number') opts.duration = o.duration;
+      lastId = ding.toast.show(o.type, o.title, opts);
+    },
+    /** Morph the current toast (ding toast.update): new type / title / description / duration. */
+    update: function (o) {
+      if (!window.genie.live()) return window.genie.show(o); // none live (or it is already closing): arrive fresh
+      setLook(o);
+      tone = o.tone || null;
+      curKey = o.key || curKey;
+      var p = shape(o);
+      p.type = o.type; p.title = o.title;
+      if (typeof o.duration === 'number') p.duration = o.duration;
+      ding.toast.update(lastId, p);
+    },
+    /** Is a toast on screen right now (so the next event morphs it instead of arriving fresh)? */
+    live: function () { return active && !!lastId && ding.toast.getState().toasts.some(function (t) { return t.phase === 'enter' || t.phase === 'open'; }); },
+    dismiss: function (key) { if (!key || key === curKey) ding.toast.dismiss(); },
+    count: function () { return ding.toast.getState().toasts.length; }
+  };
+  B.ready(navigator.userAgent);
+})();
+</script>
+</body>
+</html>

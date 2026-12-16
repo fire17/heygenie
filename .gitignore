@@ -1,0 +1,15 @@
+*.jks
+*.keystore
+.gradle/
+.kotlin/
+keystore/
+local.properties
+out/
+signing.properties
+
+dist/
+downloads/
+*.apk
+*.aab
+
+genie/libs/*.aar

@@ -1,0 +1,204 @@
+{
+  "verified_on": "2026-12-16",
+  "closure_status": "Known missing runtime notice texts addressed: ORT package inspected (no notices inside), source-version full ORT notices retained, NDK r30 patched-toolchain NOTICE and LLVM exception-bearing runtime licenses preserved. Remaining uncertainty is complete source-to-binary correspondence, not an identified absent notice text.",
+  "files": [
+    {
+      "path": "licenses/sherpa-onnx/LICENSE",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/blob/af2d8d81dbfa61c4cea4c568da78f3982edca005/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "licenses/onnxruntime/LICENSE",
+      "url": "https://github.com/microsoft/onnxruntime/blob/33ca9628233dc8f002435e868d4c2e9f82766ca1/LICENSE",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "bytes": 1073
+    },
+    {
+      "path": "licenses/onnxruntime/ThirdPartyNotices.txt",
+      "url": "https://github.com/microsoft/onnxruntime/blob/33ca9628233dc8f002435e868d4c2e9f82766ca1/ThirdPartyNotices.txt",
+      "sha256": "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2",
+      "bytes": 325054
+    },
+    {
+      "path": "licenses/kaldi-native-fbank/LICENSE",
+      "url": "https://github.com/csukuangfj/kaldi-native-fbank/blob/v1.22.4/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "licenses/kaldi-decoder/LICENSE",
+      "url": "https://github.com/k2-fsa/kaldi-decoder/blob/v0.3.0/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "licenses/simple-sentencepiece/LICENSE",
+      "url": "https://github.com/pkufool/simple-sentencepiece/blob/v0.7/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    {
+      "path": "licenses/hclust-cpp/LICENSE",
+      "url": "https://github.com/csukuangfj/hclust-cpp/blob/2026-02-25/LICENSE",
+      "sha256": "e361d842da1d290351860ad6dcce2673a1e42e4f873a3ae1ff4eb92c6adaa882",
+      "bytes": 1483
+    },
+    {
+      "path": "licenses/json/LICENSE.MIT",
+      "url": "https://github.com/nlohmann/json/blob/v3.12.0/LICENSE.MIT",
+      "sha256": "46a65cffd1ea955132d95a8dd921640714a8d6b537d2e4e482d31145ae95b603",
+      "bytes": 1076
+    },
+    {
+      "path": "licenses/utf8proc/LICENSE.md",
+      "url": "https://github.com/JuliaStrings/utf8proc/blob/v2.12.0/LICENSE.md",
+      "sha256": "3b510150d34f248a221bb88e1d811238d6c6c18b51231822c42974c39bb07256",
+      "bytes": 5125
+    },
+    {
+      "path": "licenses/kaldifst/LICENSE",
+      "url": "https://github.com/k2-fsa/kaldifst/blob/v1.8.0/LICENSE",
+      "sha256": "a682d6efd1ee5dee08a8e405c233c2c198ea70ae0718129daa83ab58cfe31c5d",
+      "bytes": 11728
+    },
+    {
+      "path": "licenses/openfst/COPYING",
+      "url": "https://github.com/csukuangfj/openfst/blob/v1.8.5-2026-07-09/COPYING",
+      "sha256": "4300529197035fd3452350718a0b8cee984e9412c9932d7f35fcde849fc97a4b",
+      "bytes": 559
+    },
+    {
+      "path": "licenses/kissfft/COPYING",
+      "url": "https://github.com/mborgerding/kissfft/blob/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec/COPYING",
+      "sha256": "a2840585f8411be8e6826a31ef15ae65c950bd74a2437a73b013398a934ad0c6",
+      "bytes": 246
+    },
+    {
+      "path": "licenses/kissfft/LICENSES/BSD-3-Clause",
+      "url": "https://github.com/mborgerding/kissfft/blob/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec/LICENSES/BSD-3-Clause",
+      "sha256": "4d6bcab46f27d6d0c878e8305d4bdcfe040d52bf6656b9771f04c9fb9902c0ed",
+      "bytes": 1830
+    },
+    {
+      "path": "licenses/eigen/COPYING.MPL2",
+      "url": "https://gitlab.com/libeigen/eigen/-/raw/5.0.1/COPYING.MPL2",
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+      "bytes": 16727
+    },
+    {
+      "path": "licenses/eigen/COPYING.BSD",
+      "url": "https://gitlab.com/libeigen/eigen/-/raw/5.0.1/COPYING.BSD",
+      "sha256": "51928dce36213c5333ba3172e847d735d4c6e9b7ff2722a326c49067155b82eb",
+      "bytes": 1517
+    },
+    {
+      "path": "licenses/eigen/COPYING.README",
+      "url": "https://gitlab.com/libeigen/eigen/-/raw/5.0.1/COPYING.README",
+      "sha256": "db640ff2bd90c6abd6a4d3fbb351e0ee4d555417cf840492054d1cbb2ea85644",
+      "bytes": 264
+    },
+    {
+      "path": "licenses/kws-model/README.upstream.md",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2",
+      "archive_member": "sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01/README.md",
+      "sha256": "74e42d37d63acd2366b042151d576fcc0c4917a41de339414a37f1e79f4e80e2",
+      "bytes": 726
+    },
+    {
+      "path": "licenses/kws-model/LICENSE",
+      "source_copy": "licenses/sherpa-onnx/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "licenses/android-ndk-r30/NOTICE",
+      "url": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/refs/tags/ndk-r30/clang-r574158c/NOTICE",
+      "sha256": "f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1",
+      "bytes": 130424,
+      "source_selection": "NDK r30 tag / clang-r574158c"
+    },
+    {
+      "path": "licenses/android-ndk-r30/clang_source_info.md",
+      "url": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/refs/tags/ndk-r30/clang-r574158c/clang_source_info.md",
+      "sha256": "22a60039318372c44c09b6bbb5aa5acb770a006ed3a2efaa372434e5ba4be0b2",
+      "bytes": 13235,
+      "source_selection": "NDK r30 tag / clang-r574158c"
+    },
+    {
+      "path": "licenses/android-ndk-r30/AndroidVersion.txt",
+      "url": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+/refs/tags/ndk-r30/clang-r574158c/AndroidVersion.txt",
+      "sha256": "50f8283fa70fe63736cf031db7ebba878de94c8c43f02a40fea0d87ba1f6c4f5",
+      "bytes": 112,
+      "source_selection": "NDK r30 tag / clang-r574158c"
+    },
+    {
+      "path": "licenses/llvm-project/libcxx/LICENSE.TXT",
+      "url": "https://github.com/llvm/llvm-project/blob/2d287f51eff2a5fbf84458a33f7fb2493cf67965/libcxx/LICENSE.TXT",
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "bytes": 16703,
+      "source_selection": "Base revision reported by NDK r30 clang-r574158c/clang_source_info.md; patched-build NOTICE also preserved"
+    },
+    {
+      "path": "licenses/llvm-project/libcxxabi/LICENSE.TXT",
+      "url": "https://github.com/llvm/llvm-project/blob/2d287f51eff2a5fbf84458a33f7fb2493cf67965/libcxxabi/LICENSE.TXT",
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+      "bytes": 16706,
+      "source_selection": "Base revision reported by NDK r30 clang-r574158c/clang_source_info.md; patched-build NOTICE also preserved"
+    },
+    {
+      "path": "licenses/llvm-project/libunwind/LICENSE.TXT",
+      "url": "https://github.com/llvm/llvm-project/blob/2d287f51eff2a5fbf84458a33f7fb2493cf67965/libunwind/LICENSE.TXT",
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d",
+      "bytes": 16706,
+      "source_selection": "Base revision reported by NDK r30 clang-r574158c/clang_source_info.md; patched-build NOTICE also preserved"
+    },
+    {
+      "path": "licenses/llvm-project/compiler-rt/LICENSE.TXT",
+      "url": "https://github.com/llvm/llvm-project/blob/2d287f51eff2a5fbf84458a33f7fb2493cf67965/compiler-rt/LICENSE.TXT",
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "bytes": 16708,
+      "source_selection": "Base revision reported by NDK r30 clang-r574158c/clang_source_info.md; patched-build NOTICE also preserved"
+    },
+    {
+      "path": "licenses/llvm-project/llvm/LICENSE.TXT",
+      "url": "https://github.com/llvm/llvm-project/blob/2d287f51eff2a5fbf84458a33f7fb2493cf67965/llvm/LICENSE.TXT",
+      "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+      "bytes": 15141,
+      "source_selection": "Base revision reported by NDK r30 clang-r574158c/clang_source_info.md; patched-build NOTICE also preserved"
+    }
+  ],
+  "lookup_failures": [],
+  "archives_inspected": [
+    {
+      "url": "https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.28.2/onnxruntime-android-arm64-v8a-static_lib-1.28.2.zip",
+      "sha256": "bc68410f35f13df82c260830bf476ee5565f5efd0ec7622297829a929613c6c0",
+      "bytes": 229052542,
+      "entries": 53,
+      "license_notice_files": [],
+      "inspection": "ZIP entry enumeration, header metadata, no executable code run"
+    }
+  ],
+  "jni_elf": {
+    "sha256": "491b1b6e287fdfe5e0e1ffa918f5e5556299cb14bea7b7b8a0c19468f4156193",
+    "gnu_build_id": "00dde531b31a1540cfc3b5deaac048f911194c19",
+    "comment_section": "absent",
+    "android_ident": {
+      "api": 21,
+      "ndk": "r30",
+      "build": "16248370"
+    },
+    "needed": [
+      "libandroid.so",
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "observed_markers": [
+      "__ndk1",
+      "1.28.2"
+    ],
+    "inspection": "Static ELF64 little-endian section/dynamic table parsing only"
+  }
+}
