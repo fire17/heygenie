@@ -73,7 +73,7 @@ class SetupActivity : Activity() {
             Step("כדי שג'יני יקפוץ מעל כל מסך, בלי לפתוח אפליקציה.", "3. הצג מעל אפליקציות", "מוצג מעל אפליקציות", { Settings.canDrawOverlays(this) }, ::askOverlay),
             Step("במסך שנפתח: \"אפליקציית עוזר דיגיטלי\" ← בחר ג'יני.", "4. בחר את ג'יני כעוזר", "ג'יני הוא העוזר", ::isAssistant, ::openAssistantPicker),
             Step("כדי שהטלפון לא ירדים את ג'יני.", "5. סוללה ללא הגבלה", "סוללה ללא הגבלה", ::batteryFree, ::askBattery),
-            Step("פתח את ג'יני במחשב כדי להתחבר, או הדבק מפתח שקיבלת.", "6. התחבר לג'יני", "מחובר לג׳יני", ::connected, { if (!connected()) pasteKey() }),
+            Step("פתח את ג'יני במחשב כדי להתחבר, או הדבק מפתח שקיבלת.", "6. התחבר לג'יני", "צימוד לג׳יני שמור", ::connected, { if (!connected()) pasteKey() }),
         )
         for (s in steps) {
             s.line = Ui.text(this, s.sentence, 19f, Ui.DIM)
@@ -194,14 +194,16 @@ class SetupActivity : Activity() {
         }
 
         val key = ConnectionKey.installed(this)
-        val paired = paired()
+        val connection = connectionState()
+        val paired = connection.paired
         keyCard.text = if (key || paired) buildString {
             append("${ConnectionKey.genieEmoji(this@SetupActivity)}  ${ConnectionKey.genieName(this@SetupActivity)}\n")
-            ConnectionKey.hostLabel(this@SetupActivity)?.let { append("מחובר אל: $it\n") }
-            ConnectionKey.target(this@SetupActivity)?.let { append("מה שתגיד יגיע אל $it\n") }
-            if (!key) append("✓ מחובר לג׳יני דרך הצימוד עם המחשב\n")
+            ConnectionKey.hostLabel(this@SetupActivity)?.let { append("סוכן מוגדר: $it\n") }
+            ConnectionKey.target(this@SetupActivity)?.let { append("בקשות מיועדות אל: $it\n") }
+            if (!key) append(if (connection.link) "✓ הקישור למק פעיל\n" else "הצימוד שמור; אין חיבור למק כרגע\n")
             checkCode()?.let { append("קוד בדיקה: $it") }
-        }.trimEnd() else "עדיין לא מחובר. פתח את ג'יני במחשב, או הדבק מפתח בצעד 6."
+        }.trimEnd() else if (connection.proxyVoice) "מפתח קול APIPlan שמור — הקול משתמש בשרת.\nקישור לסוכן במק אינו פעיל כרגע."
+            else "עדיין לא מחובר. פתח את ג'יני במחשב, או הדבק מפתח בצעד 6."
         keyCard.background = GradientDrawable().apply {
             setColor(if (key || paired) (ConnectionKey.genieColor(this@SetupActivity) and 0x00FFFFFF) or 0x55000000 else 0x22FFFFFF)
             cornerRadius = dp(18).toFloat()
@@ -227,17 +229,17 @@ class SetupActivity : Activity() {
         modelBtn.text = "מודל קול: ${Mouth.model(this)}  ▾"
 
         pairCard.text = buildString {
-            append(if (paired()) "מחובר. כדי לעבור לסוכן אחר: נתק, ושלח לו את הקוד:\n" else "שלח לסוכן שלך את הקוד:\n")
+            append(if (paired()) "הצימוד שמור. כדי לעבור לסוכן אחר: נתק, ושלח לו את הקוד:\n" else "שלח לסוכן שלך את הקוד:\n")
             val idn = Identity.loadOrCreate(this@SetupActivity)
             append("קוד: ${idn.pairingSecret}\n")
             append("מזהה: ${idn.nodeId}")
         }
                                                                                                              
         val id = Identity.loadOrCreate(this)
-        val cred = CredentialPort.hasDurable(this)
         linkInfo.text = buildString {
-            append(if (Link.connected) "genie/1: מחובר\n" else "genie/1: ממתין\n")
-            append(if (cred) "מפתח שיחה שמור\n" else "אין מפתח שיחה\n")
+            append("גרסה: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n")
+            append(connection.linkLabel).append('\n')
+            append(connection.voiceLabel).append('\n')
             append("קוד חיבור ישן: ${id.pairingSecret}\n${id.nodeId}")
         }
     }
@@ -293,8 +295,11 @@ class SetupActivity : Activity() {
         }.start()
     }
 
-                                                                                                             
-    private fun paired() = Link.connected || CredentialPort.hasDurable(this) || ConnectionKey.configured(this)
+    private fun connectionState() = SetupConnectionState(
+        Link.connected, CredentialPort.hasDurable(this), ConnectionKey.configured(this), CredentialPort.proxy(this) != null,
+    )
+
+    private fun paired() = connectionState().paired
 
     private fun connected() = ConnectionKey.installed(this) || paired()
 

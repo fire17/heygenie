@@ -28,8 +28,8 @@ android {
         applicationId = "com.fire17.genie"
         minSdk = 29
         targetSdk = 35
-        versionName = "0.5.54"
-        versionCode = 60
+        versionName = "0.5.55"
+        versionCode = 61
         ndk { abiFilters += "arm64-v8a" }
                                                                                                               
                                                                                                            
