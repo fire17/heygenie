@@ -1,0 +1,101 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!--
+  The halo ring, on the phone.
+
+  Deliberately the SAME artefact as the desktop one rather than a lookalike: the markup and
+  the wavy2 filter are copied from magiclight/index.html and ringux.js is verbatim — it is a
+  pure module with no DOM, no fetch and no timers, so it runs here unchanged. A second
+  implementation would drift from the first the first time either was tuned.
+
+  Geometry follows the ring's own law: growing the radius keeps the CENTRE pinned and grows
+  the box around it. The stroke is drawn at the same proportion as the desktop's, and the
+  glow is painted outside it, so the ring never clips its own halo.
+-->
+<style>
+  html, body { margin:0; height:100%; background:transparent; overflow:hidden; }
+  body { display:grid; place-items:center; -webkit-tap-highlight-color:transparent; }
+  svg { overflow:visible; pointer-events:none; }
+</style>
+<svg id="halo-svg" width="100%" height="100%" viewBox="0 0 274 274" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <filter id="wavy2" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="glow"/>
+      <feMerge result="ringglow">
+        <feMergeNode in="glow"/><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/>
+      </feMerge>
+      <feTurbulence id="turb2" baseFrequency="0.02" numOctaves="5" seed="5" result="noise"/>
+      <feDisplacementMap in="ringglow" in2="noise" scale="12"/>
+    </filter>
+  </defs>
+  <circle id="ring" cx="137" cy="137" r="55" stroke="#fff" stroke-width="10" fill="none" filter="url(#wavy2)"/>
+</svg>
+<script src="ringux.js"></script>
+<script>
+(function () {
+  "use strict";
+  var ring = document.getElementById("ring");
+
+  // The desktop driver's own numbers, so the two rings read as one thing.
+  var R0 = 55, R_MOUTH = 75, R_GROW = 110, R_MIN = 6;
+  var MOUTH = "#ffffff", FLASH = "#4dd2ff";
+
+  var want = R0, at = R0, colour = MOUTH, rainbow = false, t0 = 0;
+
+  // The box is sized by the ring's OWN law, at its largest: growing the radius keeps the
+  // centre pinned and grows the host box, so a box sized for R0 would clip the glow the
+  // moment he raised his voice. 274 = geomPatch(R_GROW).w with the standard glow pad.
+  var BOX = (window.RingUX ? RingUX.geomPatch({}, { r: R_GROW, stroke: 10 }).w : 274);
+
+  // One rAF track, eased toward the target. A radius snapped straight to a level reads as
+  // flicker; the ease is what makes it read as breathing.
+  // THE WOBBLE, which is the animation he was missing. The ring's motion is not the
+  // radius — it is the turbulence being redrawn every frame, and a static filter renders a
+  // ring that is merely blurry rather than alive. These are the desktop's own 10-second
+  // track and its exact values, chosen there so the ring never fully dissolves.
+  var WAVE = [0.35, 0.2, 0.08, 0.03, 0.015, 0.02, 0.03, 0.08, 0.2, 0.35];
+  var turb = document.getElementById("turb2");
+
+  function wobble(now) {
+    if (!turb) return;
+    var p = ((now - t0) / 10000) % 1;
+    var seg = p * (WAVE.length - 1);
+    var i = Math.floor(seg), f = seg - i;
+    turb.setAttribute("baseFrequency", (WAVE[i] + (WAVE[i + 1] - WAVE[i]) * f).toFixed(5));
+  }
+
+  function frame(ts) {
+    if (!t0) t0 = ts;
+    wobble(ts);
+    at += (want - at) * 0.22;
+    ring.setAttribute("r", at.toFixed(1));
+    // Stroke thins as the ring grows so the line keeps its weight rather than its pixels.
+    // Stroke keeps its weight rather than its pixels as the ring grows.
+    ring.setAttribute("stroke-width", (10 * Math.sqrt(R0 / Math.max(at, R_MIN))).toFixed(2));
+    if (rainbow && window.RingUX && RingUX.rainbowColor) {
+      ring.setAttribute("stroke", RingUX.rainbowColor(ts - t0));
+    } else {
+      ring.setAttribute("stroke", colour);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /**
+   * The only way in, called from the app.
+   *
+   * level is 0..1 of how loud the moment is; speaking says whose moment it is. His voice
+   * flashes; the mouth's own voice is white — the same distinction the border and the
+   * cursor already make between reading and touching.
+   */
+  window.ring = {
+    set: function (level, speaking, listening) {
+      var lo = listening ? R0 : R_MIN;
+      var hi = speaking ? R_GROW : R_MOUTH;
+      want = lo + (hi - lo) * Math.max(0, Math.min(1, level));
+      colour = speaking ? MOUTH : FLASH;
+    },
+    rainbow: function (on) { rainbow = !!on; },
+  };
+})();
+</script>

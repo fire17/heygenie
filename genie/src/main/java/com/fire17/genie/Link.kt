@@ -189,6 +189,7 @@ object Link {
                                                                                                                               
                                                                                                                         
         "watch_voice" -> WatchBridge.voice(ctx, cmd)
+        "halo" -> HaloOverlay.command(ctx, cmd)
                                                                                          
                                                                                                                            
         "theme" -> GenieTheme.push(ctx, cmd)

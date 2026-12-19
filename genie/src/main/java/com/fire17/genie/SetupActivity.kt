@@ -58,6 +58,7 @@ class SetupActivity : Activity() {
     private lateinit var modelBtn: TextView
     private lateinit var modeNote: TextView
     private lateinit var linkInfo: TextView
+    private lateinit var haloBtn: TextView
     private val tick = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -129,6 +130,14 @@ class SetupActivity : Activity() {
             if (!Settings.canDrawOverlays(this)) askOverlay()
             else { val app = applicationContext; moveTaskToBack(true); Handler(Looper.getMainLooper()).postDelayed({ Overlay.show(app, "preview") }, 450) }
         }, top = dp(14))
+        haloBtn = Ui.button(this, "", Ui.DIM) {
+            val state = HaloOverlay.status(this)
+            val answer = if (state.optBoolean("attached")) HaloOverlay.hide(this) else HaloOverlay.show(this)
+            if (!answer.optBoolean("ok")) Toast.makeText(this, "ההיילו לא הוצג: ${answer.optString("reason")}", Toast.LENGTH_SHORT).show()
+            refresh()
+        }
+        col.add(haloBtn, top = dp(14))
+        col.add(Ui.text(this, "היילו דקורטיבי בלבד: אינו מפעיל מיקרופון, אינו נגרר והמגע עובר דרכו.", 18f, Ui.DIM), top = dp(4))
                                                                                                            
                                                                                                                                                                                      
         directBtn = Ui.button(this, "", Ui.DIM) { Ask.setDirect(this, !Ask.direct(this)); refresh() }
@@ -227,6 +236,13 @@ class SetupActivity : Activity() {
             else "אמור \"היי ג׳יני\" ובקשה אחת: היא נשלחת לג׳יני, והתשובה מגיעה בוואטסאפ."
         modelBtn.visibility = if (stream) View.VISIBLE else View.GONE
         modelBtn.text = "מודל קול: ${Mouth.model(this)}  ▾"
+        val halo = HaloOverlay.status(this)
+        haloBtn.text = when {
+            halo.optBoolean("shown") -> "◯  היילו מרחף — הסתר"
+            halo.optBoolean("pending") -> "◯  היילו מרחף — נטען (הסתר)"
+            halo.optBoolean("attached") -> "◯  היילו מרחף — הסתר"
+            else -> "◯  היילו מרחף — הצג"
+        }
 
         pairCard.text = buildString {
             append(if (paired()) "הצימוד שמור. כדי לעבור לסוכן אחר: נתק, ושלח לו את הקוד:\n" else "שלח לסוכן שלך את הקוד:\n")

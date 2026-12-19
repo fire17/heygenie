@@ -28,8 +28,8 @@ android {
         applicationId = "com.fire17.genie"
         minSdk = 29
         targetSdk = 35
-        versionName = "0.5.55"
-        versionCode = 61
+        versionName = "0.5.56"
+        versionCode = 62
         ndk { abiFilters += "arm64-v8a" }
                                                                                                               
                                                                                                            
@@ -805,3 +805,71 @@ val watchVoiceScoped by tasks.registering {
     }
 }
 tasks.named("preBuild") { dependsOn(watchVoiceScoped) }
+
+val haloScoped by tasks.registering {
+    val src = layout.projectDirectory.dir("src/main")
+    inputs.dir(src)
+    doLast {
+        fun fail(m: String): Nothing = throw GradleException("haloScoped: $m")
+        val d = src.asFile.resolve("java/com/fire17/genie")
+        val host = d.resolve("HaloOverlay.kt").readText()
+        val policy = d.resolve("HaloPolicy.kt").readText()
+        val link = d.resolve("Link.kt").readText()
+        val branch = Regex("\"halo\"\\s*->\\s*([^\\n]+)").findAll(link).map { it.groupValues[1].trim() }.toList()
+        if (branch != listOf("HaloOverlay.command(ctx, cmd)")) fail("one fixed halo command is required")
+        val run = link.substringAfter("private fun run(ctx: Context, cmd: JSONObject): JSONObject = when (cmd.optString(\"cmd\")) {", "")
+            .substringBefore("\n    }")
+        if (!run.contains("\"halo\" -> HaloOverlay.command(ctx, cmd)") || !link.contains("if (given != pairing) {"))
+            fail("halo must stay in the authenticated Mac dispatch")
+        val callers = d.listFiles()!!.filter { it.name.endsWith(".kt") && it.readText().contains("HaloOverlay.command(") }.map { it.name }
+        if (callers != listOf("Link.kt")) fail("wire entry is only Link.kt: $callers")
+        for (n in listOf("Devices.kt", "DevicesScreen.kt")) {
+            val t = d.resolve(n).readText()
+            if (t.contains("HaloOverlay") || t.contains("\"halo\"")) fail("$n must not reach halo")
+        }
+        val banned = listOf("VoiceService", "Mouth", "Wake", "CredentialPort", "Vault", "Outbox", "AudioRecord", "MediaRecorder",
+            "SpeechRecognizer", "RECORD_AUDIO", "AccessibilityService", "ControlService", "startActivity", "startService",
+            "startForegroundService", "Intent(", "addJavascriptInterface", "@JavascriptInterface", "evaluateJavascript",
+            "loadData", "postUrl", "setOnTouchListener", "dispatchGesture", "java.net", "okhttp")
+        val hits = banned.filter { host.contains(it) || policy.contains(it) }
+        if (hits.isNotEmpty()) fail("forbidden reach in halo: $hits")
+        for (s in listOf("TYPE_APPLICATION_OVERLAY", "FLAG_NOT_FOCUSABLE", "FLAG_NOT_TOUCHABLE", "Settings.canDrawOverlays",
+                "maximumObscuringOpacityForTouch", "HaloPolicy.opacity", "this.alpha = windowAlpha", "power.isInteractive",
+                "lock.isKeyguardLocked || lock.isDeviceLocked", "allowFileAccess = false", "allowContentAccess = false",
+                "allowFileAccessFromFileURLs = false", "allowUniversalAccessFromFileURLs = false",
+                "blockNetworkLoads = true", "domStorageEnabled = false", "databaseEnabled = false",
+                "MIXED_CONTENT_NEVER_ALLOW", "setSupportMultipleWindows(false)", "setGeolocationEnabled(false)",
+                "javaScriptCanOpenWindowsAutomatically = false", "HaloPolicy.assetAllowed", "postVisualStateCallback",
+                "web === v && generation == gen", "v.isAttachedToWindow && v.isShown", "removeViewImmediate", "v.destroy()",
+                "task.get(MAIN_WAIT_MS, TimeUnit.MILLISECONDS)", "resumeTimers()", "onResume()")) {
+            if (!host.contains(s)) fail("missing safety invariant: $s")
+        }
+        if (Regex("\\.loadUrl\\(").findAll(host).count() != 1 || !host.contains("v.loadUrl(HaloPolicy.PAGE_URL)"))
+            fail("only the pinned local page may load")
+        if (!host.contains("HaloPolicy.State(attached, visible, visualReady, v != null)") || Regex("visualReady = true").findAll(host).count() != 1)
+            fail("shown must require attached, visible and one visual-ready callback")
+        if (!policy.contains("attached && visible && ready") || !policy.contains("setOf(\"cmd\", \"action\")") ||
+            !policy.contains("fields[\"action\"] as? String") || !policy.contains("fields.containsKey(\"action\")"))
+            fail("strict parser or rendered-state policy missing")
+        for ((n, sha) in mapOf(
+            "ring.html" to "8a8b440760c5af103edeb1ec1384443f25d9e24338d717569da3376a25c58afe",
+            "ringux.js" to "474a9db6831d3ace047723bcdc593b424a38be425997995a771cf6f7b3bc8f8f",
+        )) {
+            val b = src.asFile.resolve("assets/halo/$n").readBytes()
+            val actual = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+            if (actual != sha) fail("original halo asset changed: $n")
+        }
+        if (!policy.contains("file:///android_asset/halo/ring.html") || !policy.contains("file:///android_asset/halo/ringux.js"))
+            fail("local URLs must remain pinned")
+        val man = src.asFile.resolve("AndroidManifest.xml").readText().replace(Regex("<!--[\\s\\S]*?-->"), "")
+        val perms = Regex("<uses-permission\\b[^>]*>").findAll(man).map { it.value }
+            .filter { !it.contains("tools:node=\"remove\"") }
+            .map { Regex("android:name=\"([^\"]+)\"").find(it)?.groupValues?.get(1) ?: fail("bad permission") }.toSet()
+        val approved = setOf("INTERNET", "ACCESS_NETWORK_STATE", "RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS", "FOREGROUND_SERVICE",
+            "FOREGROUND_SERVICE_MICROPHONE", "POST_NOTIFICATIONS", "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", "RECEIVE_BOOT_COMPLETED",
+            "VIBRATE", "SYSTEM_ALERT_WINDOW").map { "android.permission.$it" }.toSet()
+        if (perms != approved) fail("the 11 approved permissions must remain unchanged")
+        println("haloScoped: PASS (fixed authenticated command; original assets; visual-ready, touch-through, no voice/network/credentials/grants)")
+    }
+}
+tasks.named("preBuild") { dependsOn(haloScoped) }
